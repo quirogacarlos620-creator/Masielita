@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi Masielita ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background: linear-gradient(to bottom, #2a0010, #140008);
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+        }
+
+        /* --- LA ROSA DETALLADA --- */
+        .flower-wrapper {
+            position: relative;
+            margin-top: 5vh; /* Subí un poquito la rosa */
+            cursor: pointer;
+            z-index: 10;
+            transition: transform 0.2s;
+        }
+
+        .flower-wrapper:hover {
+            transform: scale(1.05);
+        }
+
+        .stem {
+            position: absolute;
+            width: 12px;
+            height: 300px;
+            background: linear-gradient(to right, #1a4f1a, #2e8b57, #1a4f1a);
+            top: 80px;
+            left: 44px;
+            border-radius: 10px;
+            z-index: 1;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .leaf {
+            position: absolute;
+            width: 50px;
+            height: 30px;
+            background: linear-gradient(to bottom right, #2e8b57, #1a4f1a);
+            border-radius: 0 50% 0 50%;
+            top: 150px;
+            box-shadow: inset 2px 2px 5px rgba(255,255,255,0.2), 2px 2px 5px rgba(0,0,0,0.4);
+        }
+        .leaf.left { left: -30px; transform: rotate(-30deg); }
+        .leaf.right { left: 80px; top: 180px; transform: rotate(120deg); }
+
+        .rose-center {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            z-index: 5;
+        }
+
+        .rose-base {
+            position: absolute;
+            width: 90px;
+            height: 80px;
+            background: radial-gradient(circle at 50% 100%, #800020, #4a0010);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            top: 20px;
+            left: 5px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.6);
+        }
+
+        .static-petal {
+            position: absolute;
+            background: radial-gradient(circle at bottom, #b3002d, #ff0040, #cc0033);
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.6), 2px 2px 8px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sp-1 { width: 80px; height: 90px; border-radius: 50%; top: 5px; left: -10px; transform: rotate(-20deg); }
+        .sp-2 { width: 80px; height: 90px; border-radius: 50%; top: 5px; left: 30px; transform: rotate(20deg); }
+        .sp-3 { width: 70px; height: 80px; border-radius: 50%; top: 15px; left: 15px; background: radial-gradient(circle at bottom, #800020, #cc0033); }
+
+        /* --- EL PÉTALO QUE CAE --- */
+        .falling-petal {
+            position: absolute;
+            width: 70px;
+            height: 85px;
+            background: 
+                repeating-linear-gradient(15deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px),
+                radial-gradient(circle at bottom, #660018, #cc0033, #ff1a40);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.4), 0 5px 15px rgba(0,0,0,0.3);
+            top: 10vh; /* Empieza un poco más arriba */
+            left: 50%;
+            margin-left: -35px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 20;
+            transition: transform 1.5s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.5s ease;
+        }
+
+        /* --- TEXTOS --- */
+        #message-box {
+            position: absolute;
+            top: 60vh; /* Bajé el texto para que no choque con el pétalo */
+            width: 100%;
+            padding: 0 20px; /* Margen para que no se pegue a los bordes del celular */
+            box-sizing: border-box; /* Asegura que el padding no desborde la pantalla */
+            text-align: center;
+            font-size: 1.8rem; /* Letra un poquitito más chica para móviles */
+            color: #ffb3c6;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.8), 2px 2px 4px rgba(0,0,0,0.8);
+            opacity: 0;
+            transition: opacity 1s ease;
+            z-index: 25; /* Texto por encima por si las moscas */
+            pointer-events: none;
+            font-style: italic;
+        }
+
+        #hint {
+            position: absolute;
+            bottom: 30px;
+            color: #ff6699;
+            font-family: sans-serif;
+            font-size: 1rem;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* --- CONTENEDOR DEL SUELO --- */
+        #floor {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100px;
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="flower-wrapper" id="flower">
+        <div class="stem"></div>
+        <div class="leaf left"></div>
+        <div class="leaf right"></div>
+        <div class="rose-center">
+            <div class="rose-base"></div>
+            <div class="static-petal sp-1"></div>
+            <div class="static-petal sp-2"></div>
+            <div class="static-petal sp-3"></div>
+        </div>
+    </div>
+
+    <div id="message-box"></div>
+    <div id="hint">✨ Toca la rosa, bro ✨</div>
+    <div id="floor"></div>
+
+    <script>
+        const phrases = [
+            "Eres la casualidad más bonita, mi vida. ✨",
+            "Me haces demasiado feliz, niña de mi corazón. 💖",
+            "Tu sonrisa ilumina mi mundo, panzoncita. 🥰",
+            "No hay nadie como tú, mi Masielita bella. 🌹",
+            "Eres mi pedacito de cielo, princesa. 💫",
+            "Te quiero de aquí a la luna, mi amorcito. 🚀💕"
+        ];
+
+        let state = 'waiting_flower';
+        let phraseIndex = 0;
+        let currentPetal = null;
+
+        const flower = document.getElementById('flower');
+        const messageBox = document.getElementById('message-box');
+        const hint = document.getElementById('hint');
+
+        // Paso 1: Click en la rosa
+        flower.addEventListener('click', (e) => {
+            if (state === 'waiting_flower' && phraseIndex < phrases.length) {
+                e.stopPropagation(); 
+                
+                currentPetal = document.createElement('div');
+                currentPetal.className = 'falling-petal';
+                document.body.appendChild(currentPetal);
+
+                void currentPetal.offsetWidth;
+
+                // El pétalo se queda más arriba (20vh en vez de 30vh) para no tapar el texto
+                currentPetal.style.opacity = '1';
+                currentPetal.style.transform = `translateY(22vh) scale(1.5) rotate(${Math.random() * 40 - 20}deg)`;
+
+                messageBox.innerText = phrases[phraseIndex];
+                messageBox.style.opacity = '1';
+
+                hint.innerText = "✨ Toca la pantalla para soltar el pétalo ✨";
+                state = 'petal_mid_air';
+                phraseIndex++;
+            } else if (phraseIndex >= phrases.length) {
+                messageBox.innerText = "¡Te quiero muchísimo! Eres mi todo ❤️";
+                messageBox.style.opacity = '1';
+                hint.innerText = "Ya cayeron todos los pétalos jiji";
+            }
+        });
+
+        // Paso 2: Click en cualquier lado
+        document.addEventListener('click', () => {
+            if (state === 'petal_mid_air' && currentPetal) {
+                
+                messageBox.style.opacity = '0';
+
+                const randomX = Math.floor(Math.random() * 160) - 80; 
+                const randomRot = Math.floor(Math.random() * 180) - 90; 
+                
+                // Cae al suelo (80vh)
+                currentPetal.style.transition = 'transform 1.2s cubic-bezier(0.55, 0.085, 0.68, 0.53)';
+                currentPetal.style.transform = `translate(${randomX}px, 80vh) scale(0.9) rotate(${randomRot}deg)`;
+
+                const settledPetal = currentPetal;
+                currentPetal = null;
+
+                setTimeout(() => {
+                    settledPetal.style.zIndex = '2'; 
+                }, 1200);
+
+                hint.innerText = "✨ Toca la rosa otra vez ✨";
+                state = 'waiting_flower';
+            }
+        });
+    </script>
+</body>
+</html>
